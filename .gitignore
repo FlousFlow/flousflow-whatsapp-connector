@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+
+# Runtime data (WhatsApp sessions, queue)
+/data/
+/sessions/
+/queue/
+
+# Env & secrets
+.env
+.env.local
+*.env
+!deploy/whatsapp-connector.env.example
+!*.env.example
+
+# Logs
+*.log
+logs/
+
+# macOS
+.DS_Store
+
+# Editor
+.idea/
+.vscode/
+*.swp

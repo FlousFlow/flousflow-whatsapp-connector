@@ -1,0 +1,65 @@
+name: flousflow-whatsapp
+
+services:
+  permissions:
+    image: ${WHATSAPP_CONNECTOR_IMAGE:?Set an immutable versioned image tag}
+    user: "0:0"
+    entrypoint: ["sh", "-c"]
+    command: ["mkdir -p /data/sessions /data/queue && chown -R node:node /data/sessions /data/queue"]
+    volumes:
+      - whatsapp_sessions:/data/sessions
+      - whatsapp_events:/data/queue
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  connector:
+    image: ${WHATSAPP_CONNECTOR_IMAGE:?Set an immutable versioned image tag}
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    env_file:
+      - ${WHATSAPP_CONNECTOR_ENV_FILE:-whatsapp-connector.env}
+    environment:
+      CONNECTOR_HOST: 0.0.0.0
+      CONNECTOR_PORT: 8787
+      CONNECTOR_DATA_DIR: /data
+      MAX_MEDIA_BYTES: 10485760
+    ports:
+      - "127.0.0.1:3100:8787"
+    volumes:
+      - whatsapp_sessions:/data/sessions
+      - whatsapp_events:/data/queue
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+volumes:
+  whatsapp_sessions:
+  whatsapp_events:

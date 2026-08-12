@@ -1,0 +1,32 @@
+# =============================================================================
+# Flous Flow WhatsApp Connector — local dev compose
+# Runs the connector on the same Docker network as the local Odoo stack
+# (odoo_clean_web / odoo_clean_db), so it can reach Odoo by container name.
+#
+# Usage:
+#   cp .env.example .env        # fill in CONNECTOR_ADMIN_TOKEN + secret
+#   docker compose up -d --build
+# =============================================================================
+
+name: flousflow-whatsapp-local
+
+services:
+  connector:
+    build: .
+    container_name: fw-connector-v2
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - fw-connector-v2-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  fw-connector-v2-data:

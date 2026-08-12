@@ -1,0 +1,18 @@
+[Unit]
+Description=Flous Flow WhatsApp Connector
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/flousflow-whatsapp-connector/deploy
+EnvironmentFile=/etc/flousflow-whatsapp/connector.env
+ExecStart=/usr/bin/docker compose --env-file /etc/flousflow-whatsapp/connector.env up -d
+ExecStop=/usr/bin/docker compose --env-file /etc/flousflow-whatsapp/connector.env down
+TimeoutStartSec=600
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target

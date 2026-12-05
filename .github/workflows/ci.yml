@@ -16,10 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: pnpm
+      - name: Use preinstalled Node.js 24
+        run: |
+          set -euo pipefail
+          node_bin="$HOME/.local/node/bin"
+          test -x "$node_bin/node"
+          "$node_bin/node" -e 'if (process.versions.node.split(".")[0] !== "24") process.exit(1)'
+          echo "$node_bin" >> "$GITHUB_PATH"
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm exec tsc --noEmit
